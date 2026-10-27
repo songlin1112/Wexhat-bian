@@ -17,7 +17,7 @@ def send_mobile_alert(title: str, content: str):
             print("推送异常:", e)
 
 def main():
-    print(f"--- 巡检开始 [{datetime.now().strftime('%Y-%m-%d %H:%M:%S')] ---")
+    print(f"--- 巡检开始 [{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] ---")
     if not check_risk_meltdown(consecutive_losses=0, daily_loss_r=0.0):
         return
     try:
@@ -44,3 +44,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
