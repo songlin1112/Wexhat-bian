@@ -115,7 +115,7 @@ def send_alert(title, content):
             print("推送失败:", e)
 
 def main():
-    print(f"--- 巡检开始 [{datetime.now().strftime('%Y-%m-%d %H:%M:%S')] ---")
+    print(f"--- 巡检开始 [{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] ---")
     
     # 🚨【临时测试推送】：每次运行都会强制发一条微信，用来验证微信连通性！
     send_alert("🚨 微信连通性测试", f"云端机器人运行正常！当前测试时间：{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
