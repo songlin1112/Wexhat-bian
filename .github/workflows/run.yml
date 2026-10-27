@@ -2,7 +2,6 @@ name: Sol Quant Bot Cloud Runner
 
 on:
   schedule:
-    # 设定每小时的第 1 分钟自动在微软云端运行一次
     - cron: '1 * * * *'
   workflow_dispatch: 
 
