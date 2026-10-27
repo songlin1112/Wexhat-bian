@@ -5,7 +5,7 @@ import numpy as np
 from datetime import datetime
 
 # ==================== 配置区 ====================
-# 请把你的 Server酱 SendKey 填在引号里面（如果留空则只在云端后台打印，不发微信）
+# 请把你的 Server酱 SendKey 填在引号里面（例如 "SCT26xxxx..."）
 SERVERCHAN_SENDKEY = "SCT452431TcBo6F3YcAmp7S59FCpMEcUJA" 
 # =================================================
 
@@ -59,13 +59,11 @@ def evaluate_1h_signals(df_1h, trend):
     prev = df_1h.iloc[-3]
     conditions = []
     
-    # 1. 回踩EMA
     if (curr["low"] <= curr["EMA20"] <= curr["high"] or curr["low"] <= curr["EMA50"] <= curr["high"]):
         if (trend == "BULLISH" and curr["close"] > curr["open"] and curr["close"] > prev["high"]) or \
            (trend == "BEARISH" and curr["close"] < curr["open"] and curr["close"] < prev["low"]):
             conditions.append("回踩均线反转")
             
-    # 2. 结构突破
     rh = df_1h["high"].iloc[-20:-2].max()
     rl = df_1h["low"].iloc[-20:-2].min()
     if trend == "BULLISH" and curr["low"] <= rh <= curr["high"]:
@@ -73,13 +71,11 @@ def evaluate_1h_signals(df_1h, trend):
     elif trend == "BEARISH" and curr["low"] <= rl <= curr["high"]:
         conditions.append("突破前低回踩确认")
         
-    # 3. RSI拐头
     if trend == "BULLISH" and prev["RSI14"] < 35 and curr["RSI14"] > prev["RSI14"]:
         conditions.append("RSI超卖拐头")
     elif trend == "BEARISH" and prev["RSI14"] > 65 and curr["RSI14"] < prev["RSI14"]:
         conditions.append("RSI超买拐头")
         
-    # 4. 放量
     if curr["VOL_RATIO"] >= 1.5:
         conditions.append(f"放量({curr['VOL_RATIO']:.1f}倍)")
 
@@ -112,14 +108,18 @@ def calculate_plan(sig):
     return sig
 
 def send_alert(title, content):
-    if SERVERCHAN_SENDKEY.strip():
+    if SERVERCHAN_SENDKEY.strip() and SERVERCHAN_SENDKEY != "填写你的Server酱Key":
         try:
             requests.post(f"https://sctapi.ftqq.com/{SERVERCHAN_SENDKEY.strip()}.send", data={"title": title, "desp": content}, timeout=5)
         except Exception as e:
             print("推送失败:", e)
 
 def main():
-    print(f"--- 巡检开始 [{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] ---")
+    print(f"--- 巡检开始 [{datetime.now().strftime('%Y-%m-%d %H:%M:%S')] ---")
+    
+    # 🚨【临时测试推送】：每次运行都会强制发一条微信，用来验证微信连通性！
+    send_alert("🚨 微信连通性测试", f"云端机器人运行正常！当前测试时间：{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    
     try:
         df_4h = calculate_indicators(fetch_klines("SOLUSDT", "4h", 100))
         df_1h = calculate_indicators(fetch_klines("SOLUSDT", "1h", 100))
