@@ -119,7 +119,7 @@ def send_alert(title, content):
             print("推送失败:", e)
 
 def main():
-    print(f"--- 巡检开始 [{datetime.now().strftime('%Y-%m-%d %H:%M:%S')] ---")
+    print(f"--- 巡检开始 [{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] ---")
     try:
         df_4h = calculate_indicators(fetch_klines("SOLUSDT", "4h", 100))
         df_1h = calculate_indicators(fetch_klines("SOLUSDT", "1h", 100))
