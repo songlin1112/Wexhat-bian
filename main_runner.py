@@ -5,8 +5,10 @@ import numpy as np
 from datetime import datetime
 
 # ==================== 配置区 ====================
-# 请把你的 Server酱 SendKey 填在引号里面（例如 "SCT26xxxx..."）
-SERVERCHAN_SENDKEY = "SCT452431TcBo6F3YcAmp7S59FCpMEcUJA" 
+# 你的 Telegram Bot Token (已自动为你填好)
+TG_BOT_TOKEN = "8852644671:AAEI-cyzJ8lpye2bb3WcPbvLhJ-R8mZiUc0" 
+# 你的专属 Chat ID (必须填你从 @userinfobot 获取的那串纯数字)
+TG_CHAT_ID = "8928867743"
 # =================================================
 
 def fetch_klines(symbol="SOLUSDT", interval="1h", limit=100):
@@ -107,18 +109,25 @@ def calculate_plan(sig):
     sig.update({"sl": sl, "dist": dist, "qty": qty, "val": qty * sig["entry"], "tp1": tp1, "tp2": tp2, "tp3": tp3})
     return sig
 
-def send_alert(title, content):
-    if SERVERCHAN_SENDKEY.strip() and SERVERCHAN_SENDKEY != "填写你的Server酱Key":
+def send_tg_alert(title, content):
+    if TG_BOT_TOKEN.strip() and "填入" not in TG_CHAT_ID:
         try:
-            requests.post(f"https://sctapi.ftqq.com/{SERVERCHAN_SENDKEY.strip()}.send", data={"title": title, "desp": content}, timeout=5)
+            url = f"https://api.telegram.org/bot{TG_BOT_TOKEN.strip()}/sendMessage"
+            text = f"<b>{title}</b>\n\n{content}"
+            data = {
+                "chat_id": TG_CHAT_ID.strip(),
+                "text": text,
+                "parse_mode": "HTML"
+            }
+            requests.post(url, json=data, timeout=5)
         except Exception as e:
-            print("推送失败:", e)
+            print("TG推送失败:", e)
 
 def main():
     print(f"--- 巡检开始 [{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] ---")
     
-    # 🚨【临时测试推送】：每次运行都会强制发一条微信，用来验证微信连通性！
-    send_alert("🚨 微信连通性测试", f"云端机器人运行正常！当前测试时间：{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    # === 如果你想测试电报连通性，可以把下面这行开头的 # 删掉 ===
+    # send_tg_alert("🚨 TG连通性测试", f"云端机器人运行正常！当前时间：{datetime.now().strftime('%H:%M:%S')}")
     
     try:
         df_4h = calculate_indicators(fetch_klines("SOLUSDT", "4h", 100))
@@ -136,17 +145,18 @@ def main():
     plan = calculate_plan(signal)
     direction = "🟢 做多 (LONG)" if plan["trend"] == "BULLISH" else "🔴 做空 (SHORT)"
     msg = f"""
-📌 信号推送 | SOL/USDT | {direction}
+📌 <b>信号推送 | SOL/USDT | {direction}</b>
 --------------------------------------------------
-🔹 触发条件: {', '.join(plan['conditions'])}
-🔹 进场区间: {plan['entry']:.2f} USDT
-🔹 硬止损位: {plan['sl']:.2f} USDT (0.5x ATR 防插针)
-🎯 目标位: 1R({plan['tp1']:.2f}) | 2R({plan['tp2']:.2f}) | 3R({plan['tp3']:.2f})
-💰 建议名义价值: {plan['val']:.1f}U (7x 杠杆，1R风险=0.7U)
+🔹 <b>触发条件:</b> {', '.join(plan['conditions'])}
+🔹 <b>进场区间:</b> <code>{plan['entry']:.2f} USDT</code>
+🔹 <b>硬止损位:</b> <code>{plan['sl']:.2f} USDT</code> (0.5x ATR 防插针)
+🎯 <b>目标位:</b> 1R(<code>{plan['tp1']:.2f}</code>) | 2R(<code>{plan['tp2']:.2f}</code>) | 3R(<code>{plan['tp3']:.2f}</code>)
+💰 <b>建议名义价值:</b> {plan['val']:.1f}U (7x 杠杆，1R风险=0.7U)
 --------------------------------------------------
 """.strip()
+    
     print(msg)
-    send_alert(f"🚨 SOL交易信号: {plan['trend']}", msg)
+    send_tg_alert(f"🚨 SOL交易信号: {plan['trend']}", msg)
 
 if __name__ == "__main__":
     main()
