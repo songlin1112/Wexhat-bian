@@ -6,7 +6,7 @@ from step2_signal_and_risk import check_4h_trend, evaluate_1h_signals, calculate
 from step3_alert_and_workflow import check_risk_meltdown, format_alert_message
 
 # 在这里填入你的微信 Server酱 SendKey (留空则只在云端日志打印)
-SERVERCHAN_SENDKEY = "" 
+SERVERCHAN_SENDKEY = "SCT452431TcBo6F3YcAmp7S59FCpMEcUJA" 
 
 def send_mobile_alert(title: str, content: str):
     if SERVERCHAN_SENDKEY:
